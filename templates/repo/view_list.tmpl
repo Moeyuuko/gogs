@@ -1,3 +1,6 @@
+{{if .EntryCommitsSkipped}}
+	<div class="ui info message" style="max-width: calc(100vw - 3rem)">{{.i18n.Tr "repo.entry_commits_skipped"}}</div>
+{{end}}
 <table id="repo-files-table" class="ui unstackable fixed single line table">
 	<thead>
 		<tr>
@@ -26,12 +29,12 @@
 		{{range .Files}}
 			<tr>
 				{{if .Submodule}}
-					<td>
+					<td{{if $.EntryCommitsSkipped}} colspan="3"{{end}}>
 						<span class="octicon octicon-file-submodule"></span>
 						<a href="{{InferSubmoduleURL $.RepoLink .Submodule}}">{{.Entry.Name}} {{if .Submodule.Commit}}@ {{ShortSHA1 .Submodule.Commit}}{{end}}</a>
 					</td>
 				{{else}}
-					<td class="name">
+					<td class="name"{{if $.EntryCommitsSkipped}} colspan="3"{{end}}>
 						{{if .Entry.IsSymlink}}
 							<span class="octicon octicon-file-symlink-file"></span>
 						{{else}}
@@ -40,11 +43,13 @@
 						<a href="{{EscapePound $.TreeLink}}/{{EscapePound .Entry.Name}}">{{.Entry.Name}}</a>
 					</td>
 				{{end}}
-				<td class="message collapsing has-emoji">
-					<a rel="nofollow" class="ui sha label" href="{{$.RepoLink}}/commit/{{.Commit.ID}}">{{ShortSHA1 .Commit.ID.String}}</a>
-					{{RenderCommitMessage false .Commit.Summary $.RepoLink $.Repository.ComposeMetas | Str2HTML}}
-				</td>
-				<td class="text grey right age">{{TimeSince .Commit.Committer.When $.Lang}}</td>
+				{{if .Commit}}
+					<td class="message collapsing has-emoji">
+						<a rel="nofollow" class="ui sha label" href="{{$.RepoLink}}/commit/{{.Commit.ID}}">{{ShortSHA1 .Commit.ID.String}}</a>
+						{{RenderCommitMessage false .Commit.Summary $.RepoLink $.Repository.ComposeMetas | Str2HTML}}
+					</td>
+					<td class="text grey right age">{{TimeSince .Commit.Committer.When $.Lang}}</td>
+				{{end}}
 			</tr>
 		{{end}}
 	</tbody>

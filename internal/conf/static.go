@@ -328,6 +328,7 @@ type RepositoryOpts struct {
 	EnableLocalPathMigration bool
 	EnableRawFileRenderMode  bool
 	CommitsFetchConcurrency  int
+	MaxEntriesForCommits     int
 	DefaultBranch            string
 
 	// Repository editor settings

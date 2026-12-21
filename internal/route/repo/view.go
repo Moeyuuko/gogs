@@ -29,6 +29,35 @@ const (
 	FORKS    = "repo/forks"
 )
 
+func directoryEntries(commit *git.Commit, treePath string, entries git.Entries) ([]*git.EntryCommitInfo, bool, error) {
+	entries.Sort()
+	limit := conf.Repository.MaxEntriesForCommits
+	if limit <= 0 || len(entries) <= limit {
+		infos, err := entries.CommitsInfo(commit, git.CommitsInfoOptions{
+			Path:           treePath,
+			MaxConcurrency: conf.Repository.CommitsFetchConcurrency,
+			Timeout:        5 * time.Minute,
+		})
+		return infos, false, err
+	}
+
+	// CommitsInfo also resolves gitlinks, which the file list needs even without history.
+	infos := make([]*git.EntryCommitInfo, len(entries))
+	for i, entry := range entries {
+		info := &git.EntryCommitInfo{Entry: entry, Index: i}
+		if entry.IsCommit() {
+			name := path.Join(treePath, entry.Name())
+			mod, err := commit.Submodule(name)
+			if err != nil {
+				mod = &git.Submodule{Name: name}
+			}
+			info.Submodule = mod
+		}
+		infos[i] = info
+	}
+	return infos, true, nil
+}
+
 func renderDirectory(c *context.Context, treeLink string) {
 	tree, err := c.Repo.Commit.Subtree(c.Repo.TreePath)
 	if err != nil {
@@ -41,13 +70,7 @@ func renderDirectory(c *context.Context, treeLink string) {
 		c.Error(err, "list entries")
 		return
 	}
-	entries.Sort()
-
-	c.Data["Files"], err = entries.CommitsInfo(c.Repo.Commit, git.CommitsInfoOptions{
-		Path:           c.Repo.TreePath,
-		MaxConcurrency: conf.Repository.CommitsFetchConcurrency,
-		Timeout:        5 * time.Minute,
-	})
+	c.Data["Files"], c.Data["EntryCommitsSkipped"], err = directoryEntries(c.Repo.Commit, c.Repo.TreePath, entries)
 	if err != nil {
 		c.Error(err, "get commits info")
 		return

@@ -229,6 +229,7 @@ func Monitor(c *context.Context) {
 	c.Data["Title"] = c.Tr("admin.monitor")
 	c.Data["PageIsAdmin"] = true
 	c.Data["PageIsAdminMonitor"] = true
+	c.Data["ShowLiveProcesses"] = runtime.GOOS == "linux"
 	c.Data["Processes"] = process.Processes
 	c.Data["Entries"] = cron.ListTasks()
 	c.Success(tmplMonitor)

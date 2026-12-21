@@ -5,6 +5,50 @@
 			{{template "admin/navbar" .}}
 			<div class="twelve wide column content">
 				{{template "base/alert" .}}
+				{{if .ShowLiveProcesses}}
+					<section id="live-processes" data-url="{{AppSubURL}}/admin/monitor/processes">
+						<h4 class="ui top attached header">{{.i18n.Tr "admin.monitor.live"}}</h4>
+						<div class="ui attached segment">
+							<button type="button" class="ui small button" id="process-pause" data-resume="{{.i18n.Tr "admin.monitor.resume"}}">{{.i18n.Tr "admin.monitor.pause"}}</button>
+							<button type="button" class="ui small button" id="process-refresh">{{.i18n.Tr "admin.monitor.refresh"}}</button>
+							<time id="process-time" style="margin-left: .5em"></time>
+							<p style="margin-top: .75em">{{.i18n.Tr "admin.monitor.sampling"}}</p>
+							<div id="process-error" role="alert" hidden>{{.i18n.Tr "admin.monitor.unavailable"}}</div>
+							<div id="process-data" hidden>
+								<div class="ui horizontal divided list" style="margin: .25em 0 .75em">
+									<div class="item">Gogs CPU <strong id="gogs-cpu"></strong></div>
+									<div class="item">Git CPU <strong id="git-cpu"></strong></div>
+									<div class="item">Σ RSS <strong id="total-rss"></strong></div>
+								</div>
+								<div>
+									{{.i18n.Tr "admin.monitor.children"}} <strong id="child-count"></strong> ·
+									Git <strong id="git-count"></strong> ·
+									{{.i18n.Tr "admin.dashboard.current_goroutine"}} <strong id="goroutines"></strong>
+								</div>
+								<div style="overflow-x: auto; margin-top: 1em">
+									<table class="ui compact unstackable table" id="git-summary">
+										<thead><tr>
+											<th>{{.i18n.Tr "admin.monitor.command"}}</th>
+											<th>{{.i18n.Tr "admin.monitor.count"}}</th>
+											<th>CPU</th><th>RSS</th>
+										</tr></thead>
+										<tbody></tbody>
+									</table>
+									<table class="ui compact unstackable table" id="process-list">
+										<thead><tr>
+											<th>PID</th><th>{{.i18n.Tr "admin.monitor.command"}}</th>
+											<th aria-sort="descending">CPU ↓</th><th>RSS</th>
+											<th>{{.i18n.Tr "admin.monitor.execute_time"}}</th>
+											<th>{{.i18n.Tr "repository"}}</th>
+										</tr></thead>
+										<tbody></tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+					</section>
+					<script defer src="{{AppSubURL}}/js/admin-monitor.js?v={{BuildCommit}}"></script>
+				{{end}}
 				<h4 class="ui top attached header">
 					{{.i18n.Tr "admin.monitor.cron"}}
 				</h4>
